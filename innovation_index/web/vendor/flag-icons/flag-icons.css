@@ -1,0 +1,578 @@
+/* flag-icons 7.10.0, MIT licence. Only the flags this app can show. */
+.fi {
+  background-size: contain;
+  background-position: 50%;
+  background-repeat: no-repeat;
+  position: relative;
+  display: inline-block;
+  width: 1.333333em;
+  line-height: 1em;
+}
+
+.fi:before {
+  content: "\a0";
+}
+
+.fi-ae {
+  background-image: url(4x3/ae.svg);
+}
+
+.fi-al {
+  background-image: url(4x3/al.svg);
+}
+
+.fi-am {
+  background-image: url(4x3/am.svg);
+}
+
+.fi-ao {
+  background-image: url(4x3/ao.svg);
+}
+
+.fi-ar {
+  background-image: url(4x3/ar.svg);
+}
+
+.fi-at {
+  background-image: url(4x3/at.svg);
+}
+
+.fi-au {
+  background-image: url(4x3/au.svg);
+}
+
+.fi-az {
+  background-image: url(4x3/az.svg);
+}
+
+.fi-ba {
+  background-image: url(4x3/ba.svg);
+}
+
+.fi-bb {
+  background-image: url(4x3/bb.svg);
+}
+
+.fi-bd {
+  background-image: url(4x3/bd.svg);
+}
+
+.fi-be {
+  background-image: url(4x3/be.svg);
+}
+
+.fi-bf {
+  background-image: url(4x3/bf.svg);
+}
+
+.fi-bg {
+  background-image: url(4x3/bg.svg);
+}
+
+.fi-bh {
+  background-image: url(4x3/bh.svg);
+}
+
+.fi-bi {
+  background-image: url(4x3/bi.svg);
+}
+
+.fi-bj {
+  background-image: url(4x3/bj.svg);
+}
+
+.fi-bn {
+  background-image: url(4x3/bn.svg);
+}
+
+.fi-bo {
+  background-image: url(4x3/bo.svg);
+}
+
+.fi-br {
+  background-image: url(4x3/br.svg);
+}
+
+.fi-bw {
+  background-image: url(4x3/bw.svg);
+}
+
+.fi-by {
+  background-image: url(4x3/by.svg);
+}
+
+.fi-ca {
+  background-image: url(4x3/ca.svg);
+}
+
+.fi-cg {
+  background-image: url(4x3/cg.svg);
+}
+
+.fi-ch {
+  background-image: url(4x3/ch.svg);
+}
+
+.fi-ci {
+  background-image: url(4x3/ci.svg);
+}
+
+.fi-cl {
+  background-image: url(4x3/cl.svg);
+}
+
+.fi-cm {
+  background-image: url(4x3/cm.svg);
+}
+
+.fi-cn {
+  background-image: url(4x3/cn.svg);
+}
+
+.fi-co {
+  background-image: url(4x3/co.svg);
+}
+
+.fi-cr {
+  background-image: url(4x3/cr.svg);
+}
+
+.fi-cv {
+  background-image: url(4x3/cv.svg);
+}
+
+.fi-cy {
+  background-image: url(4x3/cy.svg);
+}
+
+.fi-cz {
+  background-image: url(4x3/cz.svg);
+}
+
+.fi-de {
+  background-image: url(4x3/de.svg);
+}
+
+.fi-dk {
+  background-image: url(4x3/dk.svg);
+}
+
+.fi-do {
+  background-image: url(4x3/do.svg);
+}
+
+.fi-dz {
+  background-image: url(4x3/dz.svg);
+}
+
+.fi-ec {
+  background-image: url(4x3/ec.svg);
+}
+
+.fi-ee {
+  background-image: url(4x3/ee.svg);
+}
+
+.fi-eg {
+  background-image: url(4x3/eg.svg);
+}
+
+.fi-es {
+  background-image: url(4x3/es.svg);
+}
+
+.fi-et {
+  background-image: url(4x3/et.svg);
+}
+
+.fi-fi {
+  background-image: url(4x3/fi.svg);
+}
+
+.fi-fr {
+  background-image: url(4x3/fr.svg);
+}
+
+.fi-gb {
+  background-image: url(4x3/gb.svg);
+}
+
+.fi-ge {
+  background-image: url(4x3/ge.svg);
+}
+
+.fi-gh {
+  background-image: url(4x3/gh.svg);
+}
+
+.fi-gn {
+  background-image: url(4x3/gn.svg);
+}
+
+.fi-gr {
+  background-image: url(4x3/gr.svg);
+}
+
+.fi-gt {
+  background-image: url(4x3/gt.svg);
+}
+
+.fi-hk {
+  background-image: url(4x3/hk.svg);
+}
+
+.fi-hn {
+  background-image: url(4x3/hn.svg);
+}
+
+.fi-hr {
+  background-image: url(4x3/hr.svg);
+}
+
+.fi-hu {
+  background-image: url(4x3/hu.svg);
+}
+
+.fi-id {
+  background-image: url(4x3/id.svg);
+}
+
+.fi-ie {
+  background-image: url(4x3/ie.svg);
+}
+
+.fi-il {
+  background-image: url(4x3/il.svg);
+}
+
+.fi-in {
+  background-image: url(4x3/in.svg);
+}
+
+.fi-iq {
+  background-image: url(4x3/iq.svg);
+}
+
+.fi-ir {
+  background-image: url(4x3/ir.svg);
+}
+
+.fi-is {
+  background-image: url(4x3/is.svg);
+}
+
+.fi-it {
+  background-image: url(4x3/it.svg);
+}
+
+.fi-jm {
+  background-image: url(4x3/jm.svg);
+}
+
+.fi-jo {
+  background-image: url(4x3/jo.svg);
+}
+
+.fi-jp {
+  background-image: url(4x3/jp.svg);
+}
+
+.fi-ke {
+  background-image: url(4x3/ke.svg);
+}
+
+.fi-kg {
+  background-image: url(4x3/kg.svg);
+}
+
+.fi-kh {
+  background-image: url(4x3/kh.svg);
+}
+
+.fi-kr {
+  background-image: url(4x3/kr.svg);
+}
+
+.fi-kw {
+  background-image: url(4x3/kw.svg);
+}
+
+.fi-kz {
+  background-image: url(4x3/kz.svg);
+}
+
+.fi-la {
+  background-image: url(4x3/la.svg);
+}
+
+.fi-lb {
+  background-image: url(4x3/lb.svg);
+}
+
+.fi-lk {
+  background-image: url(4x3/lk.svg);
+}
+
+.fi-ls {
+  background-image: url(4x3/ls.svg);
+}
+
+.fi-lt {
+  background-image: url(4x3/lt.svg);
+}
+
+.fi-lu {
+  background-image: url(4x3/lu.svg);
+}
+
+.fi-lv {
+  background-image: url(4x3/lv.svg);
+}
+
+.fi-ma {
+  background-image: url(4x3/ma.svg);
+}
+
+.fi-md {
+  background-image: url(4x3/md.svg);
+}
+
+.fi-me {
+  background-image: url(4x3/me.svg);
+}
+
+.fi-mg {
+  background-image: url(4x3/mg.svg);
+}
+
+.fi-mk {
+  background-image: url(4x3/mk.svg);
+}
+
+.fi-ml {
+  background-image: url(4x3/ml.svg);
+}
+
+.fi-mm {
+  background-image: url(4x3/mm.svg);
+}
+
+.fi-mn {
+  background-image: url(4x3/mn.svg);
+}
+
+.fi-mr {
+  background-image: url(4x3/mr.svg);
+}
+
+.fi-mt {
+  background-image: url(4x3/mt.svg);
+}
+
+.fi-mu {
+  background-image: url(4x3/mu.svg);
+}
+
+.fi-mw {
+  background-image: url(4x3/mw.svg);
+}
+
+.fi-mx {
+  background-image: url(4x3/mx.svg);
+}
+
+.fi-my {
+  background-image: url(4x3/my.svg);
+}
+
+.fi-mz {
+  background-image: url(4x3/mz.svg);
+}
+
+.fi-na {
+  background-image: url(4x3/na.svg);
+}
+
+.fi-ne {
+  background-image: url(4x3/ne.svg);
+}
+
+.fi-ng {
+  background-image: url(4x3/ng.svg);
+}
+
+.fi-ni {
+  background-image: url(4x3/ni.svg);
+}
+
+.fi-nl {
+  background-image: url(4x3/nl.svg);
+}
+
+.fi-no {
+  background-image: url(4x3/no.svg);
+}
+
+.fi-np {
+  background-image: url(4x3/np.svg);
+}
+
+.fi-nz {
+  background-image: url(4x3/nz.svg);
+}
+
+.fi-om {
+  background-image: url(4x3/om.svg);
+}
+
+.fi-pa {
+  background-image: url(4x3/pa.svg);
+}
+
+.fi-pe {
+  background-image: url(4x3/pe.svg);
+}
+
+.fi-ph {
+  background-image: url(4x3/ph.svg);
+}
+
+.fi-pk {
+  background-image: url(4x3/pk.svg);
+}
+
+.fi-pl {
+  background-image: url(4x3/pl.svg);
+}
+
+.fi-pt {
+  background-image: url(4x3/pt.svg);
+}
+
+.fi-py {
+  background-image: url(4x3/py.svg);
+}
+
+.fi-qa {
+  background-image: url(4x3/qa.svg);
+}
+
+.fi-ro {
+  background-image: url(4x3/ro.svg);
+}
+
+.fi-rs {
+  background-image: url(4x3/rs.svg);
+}
+
+.fi-ru {
+  background-image: url(4x3/ru.svg);
+}
+
+.fi-rw {
+  background-image: url(4x3/rw.svg);
+}
+
+.fi-sa {
+  background-image: url(4x3/sa.svg);
+}
+
+.fi-sc {
+  background-image: url(4x3/sc.svg);
+}
+
+.fi-se {
+  background-image: url(4x3/se.svg);
+}
+
+.fi-sg {
+  background-image: url(4x3/sg.svg);
+}
+
+.fi-si {
+  background-image: url(4x3/si.svg);
+}
+
+.fi-sk {
+  background-image: url(4x3/sk.svg);
+}
+
+.fi-sn {
+  background-image: url(4x3/sn.svg);
+}
+
+.fi-sv {
+  background-image: url(4x3/sv.svg);
+}
+
+.fi-tg {
+  background-image: url(4x3/tg.svg);
+}
+
+.fi-th {
+  background-image: url(4x3/th.svg);
+}
+
+.fi-tj {
+  background-image: url(4x3/tj.svg);
+}
+
+.fi-tn {
+  background-image: url(4x3/tn.svg);
+}
+
+.fi-tr {
+  background-image: url(4x3/tr.svg);
+}
+
+.fi-tt {
+  background-image: url(4x3/tt.svg);
+}
+
+.fi-tz {
+  background-image: url(4x3/tz.svg);
+}
+
+.fi-ua {
+  background-image: url(4x3/ua.svg);
+}
+
+.fi-ug {
+  background-image: url(4x3/ug.svg);
+}
+
+.fi-us {
+  background-image: url(4x3/us.svg);
+}
+
+.fi-uy {
+  background-image: url(4x3/uy.svg);
+}
+
+.fi-uz {
+  background-image: url(4x3/uz.svg);
+}
+
+.fi-ve {
+  background-image: url(4x3/ve.svg);
+}
+
+.fi-vn {
+  background-image: url(4x3/vn.svg);
+}
+
+.fi-ye {
+  background-image: url(4x3/ye.svg);
+}
+
+.fi-za {
+  background-image: url(4x3/za.svg);
+}
+
+.fi-zm {
+  background-image: url(4x3/zm.svg);
+}
+
+.fi-zw {
+  background-image: url(4x3/zw.svg);
+}

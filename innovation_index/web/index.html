@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Innovation Index (GII) Data Analysis Platform</title>
+    <meta name="description"
+        content="Compares editions of the Global Innovation Index for Saudi Arabia. Demo project with invented figures, not affiliated with WIPO.">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="vendor/flag-icons/flag-icons.css">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="vendor/chart.umd.min.js"></script>
+    <script defer src="vendor/marked.min.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/charts.js"></script>
+    <script defer src="js/countries.js"></script>
+    <script defer src="js/info-panel.js"></script>
+    <script defer src="js/dashboard.js"></script>
+    <script defer src="js/benchmark.js"></script>
+    <script defer src="js/console.js"></script>
+    <script defer src="js/executive.js"></script>
+    <script defer src="js/quality.js"></script>
+    <script defer src="js/main.js"></script>
+</head>
+
+<body>
+
+    <!-- Fixed Navbar -->
+    <header class="appbar">
+        <div class="appbar-inner">
+            <a class="brand" href="#sec-overview" aria-label="Innovation Index Analytics">
+                <img src="vendor/flag-icons/4x3/sa.svg" alt="Flag of Saudi Arabia" class="brand-flag">
+                <span class="brand-text">
+                    <span class="brand-name">Innovation Index</span>
+                    <span class="brand-kicker">Analytics</span>
+                </span>
+            </a>
+
+            <nav class="appnav" aria-label="Sections">
+                <a href="#sec-overview" class="navitem" data-nav="sec-overview">Overview</a>
+                <a href="#sec-ingestion" class="navitem is-active" data-nav="sec-ingestion">Reports</a>
+                <a href="#sec-indicators" class="navitem" data-nav="sec-indicators">Indicators</a>
+                <a href="#sec-executive-report" class="navitem" data-nav="sec-executive-report">Strategic Analytics</a>
+            </nav>
+
+            <div class="appbar-right">
+                <div class="qsearch">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <line x1="21" y1="21" x2="16.6" y2="16.6" />
+                    </svg>
+                    <input type="search" id="global-search" placeholder="Search indicators" autocomplete="off">
+                    <div class="qsearch-results" id="qsearch-results" hidden></div>
+                </div>
+
+                <span class="dstat" id="sys-status" title="Dataset status">
+                    <span class="dstat-dot" aria-hidden="true"></span>
+                    <span class="dstat-text"><b id="ds-edition-mini">GII Dataset</b><i id="sys-status-label">Dataset
+                            ready</i></span>
+                </span>
+
+                <button id="btn-reseed-demo" class="btn btn-quiet btn-sm">Reset</button>
+                <button id="btn-data-quality" class="btn btn-quiet btn-sm" title="Data Quality & Integrity Audit">Data Quality</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-layout dashboard-container">
+
+        <!-- ================= REPORT CONSOLE ================= -->
+        <section id="sec-ingestion" class="console">
+            <span class="console-grid" aria-hidden="true"></span>
+            <span class="console-glow" aria-hidden="true"></span>
+
+            <div class="console-body">
+                <div class="console-copy">
+
+                    <h1 class="console-h1">GII Report Analysis</h1>
+                    <p class="console-p">Deterministic performance analysis and trend classification for Saudi Arabia
+                        directly from <code class="code-ref">data/demo_index_data.xlsx</code>.
+                        <span class="console-disclaimer">Demo data: all figures are invented. Not affiliated with WIPO.</span></p>
+
+                    <div class="console-cta"
+                        style="margin-top: 2rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <input type="file" id="workbookInput" accept=".xlsx" style="display: none;">
+                        <label for="workbookInput" class="btn btn-onDark btn-lg"
+                            style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"
+                                style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span id="fileNameDisplay">Choose WIPO File</span>
+                        </label>
+                        <button id="uploadBtn" class="btn btn-invert btn-lg" disabled
+                            style="display: none; align-items: center; gap: 8px;">
+                            <span id="run-spinner" class="spinner-sm" style="display:none;" aria-hidden="true"></span>
+                            <span id="uploadBtnText">Upload & Append</span>
+                        </button>
+                        <button type="button" id="btn-view-dashboard" class="btn btn-onDark btn-lg"
+                            style="display: none;">
+                            View Dashboard
+                            <svg viewBox="0 0 24 24" aria-hidden="true"
+                                style="width: 14px; height: 14px; margin-left: 6px; display: inline-block; fill: none; stroke: currentColor; stroke-width: 2.2; vertical-align: middle;">
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="13 6 19 12 13 18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="uploadStatus"
+                        style="margin-top: 1rem; font-size: 14px; font-weight: 500; min-height: 20px;"></div>
+
+                    <!-- Error banner (shown on data quality failure or file error) -->
+                    <div id="run-error-banner" class="alert-box alert-error" style="display: none;">
+                        <span class="alert-icon" aria-hidden="true">⚠️</span>
+                        <div class="alert-content">
+                            <b id="run-error-title">Analysis Failed</b>
+                            <p id="run-error-message"></p>
+                        </div>
+                    </div>
+
+                    <!-- Mass-mint banner (shown when > 20% of indicators in an edition are minted) -->
+                    <div id="mass-mint-banner" class="alert-box alert-error" style="display: none; background: #FEF2F2; border-right: 4px solid #EF4444; color: #991B1B; padding: 12px 16px; border-radius: 8px; margin-top: 12px;">
+                        <span class="alert-icon" aria-hidden="true" style="font-size: 20px;">🚨</span>
+                        <div class="alert-content">
+                            <b id="mass-mint-title" style="color: #991B1B; font-weight: 700;">تحذير جودة الاستيراد (Mass-Mint Detected)</b>
+                            <p id="mass-mint-message" style="color: #7F1D1D; margin-top: 4px; font-size: 13px;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single-Source Status & Results Card -->
+                <div id="analysis-card" class="analysis-status-card">
+                    <div class="card-header-clean">
+                        <span class="card-eyebrow">Source Dataset</span>
+                        <b id="status-filename" class="card-filename">demo_index_data.xlsx</b>
+                    </div>
+
+                    <div class="status-meta-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">Analyzed Editions</span>
+                            <div id="years-found-chips" class="chip-container">
+                                <span class="chip chip-neutral">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="meta-item" id="meta-missing-box" style="display:none;">
+                            <span class="meta-label">Data Gaps (Absent)</span>
+                            <div id="years-missing-chips" class="chip-container">
+                                <span class="chip chip-warning">--</span>
+                            </div>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Active Comparison Basis</span>
+                            <b id="status-comparison-basis" class="meta-value">--</b>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Dynamic Year Comparison Selector -->
+                    <div id="comparison-selector-box" class="comparison-selector-container" style="display:none;">
+                        <span class="summary-label" style="margin-bottom: 6px;">Compare Any Two Editions:</span>
+                        <div class="selector-pair-row">
+                            <div class="select-group">
+                                <label for="select-target-year" class="select-sublabel">Target (Current)</label>
+                                <select id="select-target-year" class="year-select-input"
+                                    aria-label="Target Edition"></select>
+                            </div>
+                            <span class="vs-divider">vs</span>
+                            <div class="select-group">
+                                <label for="select-base-year" class="select-sublabel">Baseline (Reference)</label>
+                                <select id="select-base-year" class="year-select-input"
+                                    aria-label="Baseline Edition"></select>
+                            </div>
+                            <button id="btn-apply-comparison" class="btn btn-invert btn-sm"
+                                style="align-self: flex-end; height: 36px; padding: 0 16px; border-radius: 8px;">
+                                Compare
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Classification Summary Counts (post-run) -->
+                    <div id="status-counts-summary" class="counts-summary-box" style="display:none;">
+                        <span class="summary-label">Indicator Classification vs Baseline:</span>
+                        <div class="counts-pills-row">
+                            <span class="count-pill count-improved"><b id="cnt-improved">0</b> Improved</span>
+                            <span class="count-pill count-declined"><b id="cnt-declined">0</b> Declined</span>
+                            <span class="count-pill count-stable"><b id="cnt-stable">0</b> Stable <span id="cnt-stable-comp" class="count-sub" style="display:none; font-size: 0.82em; opacity: 0.85;"></span></span>
+                            <span class="count-pill count-new"><b id="cnt-new">0</b> New</span>
+                            <span class="count-pill count-discontinued"><b id="cnt-discontinued">0</b> Discontinued</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="sec-overview" class="lane" style="display: none;">
+            <header class="lane-head">
+                <span class="eyebrow">Executive Intelligence</span>
+                <h2 class="lane-h">Saudi Arabia</h2>
+                <p class="lane-p">Global Innovation Index <span id="stat-year-note">—</span></p>
+            </header>
+
+            <!-- Spotlight: the headline rank, read at a glance -->
+            <div class="spotlight">
+                <div class="spot-main">
+                    <span class="spot-label">Global Innovation Index</span>
+                    <div class="spot-figure">
+                        <span class="spot-rank" id="stat-rank">—</span>
+                        <span class="spot-of">of <span id="stat-rank-total">--</span> economies</span>
+                    </div>
+                    <div class="spot-tags">
+                        <div class="spot-score-card" id="rank-percentile">
+                            <span class="spot-score-flag fi-sa fi" aria-hidden="true"></span>
+                            <div class="spot-score-content">
+                                <span class="spot-score-label">Saudi Arabia score ≈</span>
+                                <span class="spot-score-value saudi-val">—</span>
+                            </div>
+                        </div>
+                        <div class="spot-score-card" id="rank-delta">
+                            <div class="g20-logo-wrapper"><img src="assets/g20.svg" alt="G20"
+                                    class="spot-score-icon g20-img" aria-hidden="true"></div>
+                            <div class="spot-score-content">
+                                <span class="spot-score-label">Average G20 score ≈</span>
+                                <span class="spot-score-value g20-val">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spot-corridor-wrap">
+                    <div class="corridor-header">
+                        <span class="corridor-tag tag-ahead">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="19" x2="12" y2="5" />
+                                <polyline points="5 12 12 5 19 12" />
+                            </svg>
+                            5 Ahead
+                        </span>
+                        <span class="corridor-tag tag-center" id="corridor-center-label">
+                            Saudi Arabia
+                        </span>
+                        <span class="corridor-tag tag-behind">
+                            5 Behind
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <polyline points="19 12 12 19 5 12" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="corridor-track" id="rank-corridor-track">
+                        <!-- Dynamically populated 11 peer nodes -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supporting metrics -->
+            <div class="tiles">
+                <article class="tile tile-input-rank">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <polyline points="4 17 10 11 14 15 20 8" />
+                                <polyline points="20 13 20 8 15 8" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">Input rank</span>
+                    </span>
+                    <p class="tile-value"><span class="tile-hash">#</span><span id="stat-input-rank">—</span></p>
+                </article>
+
+                <article class="tile tile-output-rank">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 19V5" />
+                                <rect x="8" y="12" width="3.4" height="7" rx="1" />
+                                <rect x="14" y="7" width="3.4" height="12" rx="1" />
+                                <path d="M4 19h16" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">Output rank</span>
+                    </span>
+                    <p class="tile-value"><span class="tile-hash">#</span><span id="stat-output-rank">—</span></p>
+                </article>
+
+                <article class="tile tile-indicators">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="4" y="4" width="16" height="16" rx="3" />
+                                <line x1="9" y1="9" x2="15" y2="9" />
+                                <line x1="9" y1="13" x2="15" y2="13" />
+                                <line x1="9" y1="17" x2="12" y2="17" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">Indicators tracked</span>
+                    </span>
+                    <p class="tile-value" id="stat-indicators">—</p>
+                </article>
+
+                <article class="tile tile-income">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="8" />
+                                <path d="M12 8v8" />
+                                <path d="M14.5 10H10.8a1.8 1.8 0 0 0 0 3.6h2.4a1.8 1.8 0 0 1 0 3.6H9.5" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">Income group</span>
+                    </span>
+                    <p class="tile-value tile-word" id="stat-income-group">—</p>
+                    <span class="tile-note">World Bank classification</span>
+                </article>
+
+                <article class="tile tile-region">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="8.5" />
+                                <path d="M3.5 12h17" />
+                                <path
+                                    d="M12 3.5a13 13 0 0 1 3.4 8.5A13 13 0 0 1 12 20.5 13 13 0 0 1 8.6 12 13 13 0 0 1 12 3.5z" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">Region</span>
+                    </span>
+                    <p class="tile-value tile-word" id="stat-region">—</p>
+                    <span class="tile-note" id="stat-region-name"></span>
+                </article>
+
+                <article class="tile tile-gdp">
+                    <span class="tile-top">
+                        <span class="tile-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="6" width="18" height="12" rx="2.5" />
+                                <circle cx="12" cy="12" r="2.6" />
+                                <path d="M6.5 12h.01M17.5 12h.01" />
+                            </svg>
+                        </span>
+                        <span class="tile-label">GDP per capita</span>
+                    </span>
+                    <p class="tile-value"><span class="tile-hash">$</span><span id="stat-gdp-capita">—</span></p>
+                    <span class="tile-note"><b id="stat-pop">—</b>M population &middot; $<b
+                            id="stat-gdp">—</b>B GDP</span>
+                </article>
+            </div>
+        </section>
+
+
+        <section id="sec-indicators" class="lane pillars-section" style="display: none;">
+            <header class="lane-head sm">
+                <h3 class="lane-h3">Indicator detail</h3>
+                <p class="lane-p">Select a pillar for radar benchmarking, or expand it to open its
+                    sub-pillars and indicators.</p>
+            </header>
+
+            <!-- Ranking Color Legend Bar -->
+            <div class="gii-rank-legend-bar" id="gii-rank-legend-bar">
+                <div class="legend-gradient-bar" aria-hidden="true"></div>
+                <div class="legend-text-items">
+                    <span class="legend-lead">Ranking &ndash;</span>
+                    <span class="legend-item legend-green"><strong>Green</strong> indicates: &lt; 35</span>
+                    <span class="legend-sep">,</span>
+                    <span class="legend-item legend-orange"><strong>orange</strong>: 35&ndash;70</span>
+                    <span class="legend-sep">,</span>
+                    <span class="legend-item legend-light-red"><strong>light red</strong>: 70&ndash;105</span>
+                    <span class="legend-sep">,</span>
+                    <span class="legend-item legend-dark-red"><strong>dark red</strong>: &ge; 105</span>
+                </div>
+            </div>
+
+            <!-- Container for rendered Pillar Cards -->
+            <div id="pillars-container" class="pillars-grid">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <!-- Launcher for Executive Strategic Intervention Center -->
+            <div class="executive-launcher-wrapper">
+                <button type="button" id="btn-launch-executive-report" class="btn-exec-launch">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" class="btn-glyph" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10" />
+                        <line x1="12" y1="20" x2="12" y2="4" />
+                        <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                    <span>مركز التدخل الاستراتيجي والتشخيص التنفيذي</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" class="launch-arrow" aria-hidden="true">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= STRATEGIC INTERVENTION & EXECUTIVE DIAGNOSTICS ================= -->
+        <section id="sec-executive-report" class="lane executive-report-section" style="display: none;">
+
+            <div class="exec-dashboard-wrapper">
+                <!-- Executive Topbar -->
+                <div class="exec-header-bar">
+                    <div class="exec-header-info">
+                        <div class="exec-status-pill">
+                            <span class="pulse-dot"></span>
+                            <span>منصة صناعة القرار الاستراتيجي والتدخل التنفيذي</span>
+                        </div>
+                        <h1 class="exec-main-title">مركز التدخل الاستراتيجي والتشخيص التنفيذي</h1>
+                        <p class="exec-main-desc">Strategic Intervention &amp; Executive Diagnostics · تحليل كفاءة منظومة الابتكار، مصفوفة التدخل السريع، والمستشار الاستراتيجي لصانع القرار. جميع الأرقام بيانات توضيحية.</p>
+                    </div>
+                    <div class="exec-header-actions">
+                        <button type="button" id="btn-export-pdf" class="btn btn-export-pdf">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>تصدير تقرير تنفيذي PDF</span>
+                        </button>
+                        <button type="button" id="btn-back-to-dashboard" class="btn btn-quiet">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12" />
+                                <polyline points="12 19 5 12 12 5" />
+                            </svg>
+                            <span>العودة للجدول</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. شريط كفاءة منظومة الابتكار (Innovation Efficiency Balance) -->
+                <div class="exec-panel-card exec-efficiency-panel">
+                    <div class="exec-panel-header">
+                        <div class="panel-title-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            <h2 class="exec-panel-title">شريط كفاءة منظومة الابتكار (Innovation Efficiency Balance)</h2>
+                        </div>
+                        <span class="exec-badge-status" id="exec-eff-badge">—</span>
+                    </div>
+
+                    <!-- Dual KPI Balance Cards + Bridge -->
+                    <div class="eff-balance-row">
+                        <div class="eff-kpi-chip eff-kpi-input">
+                            <div class="eff-kpi-top">
+                                <span class="eff-kpi-name">مدخلات الابتكار (Inputs)</span>
+                                <span class="eff-kpi-subtag">الركائز 1 – 5</span>
+                            </div>
+                            <div class="eff-kpi-main">
+                                <span class="eff-kpi-rank" id="eff-input-rank">—</span>
+                                <span class="eff-kpi-score" id="eff-input-score">—</span>
+                            </div>
+                        </div>
+
+                        <div class="eff-ratio-bridge">
+                            <div class="eff-bridge-badge">
+                                <span class="eff-bridge-num" id="eff-ratio-val">—</span>
+                                <span class="eff-bridge-lbl">معدل التحويل (Ratio)</span>
+                            </div>
+                            <span class="eff-gap-tag" id="eff-rank-gap">—</span>
+                        </div>
+
+                        <div class="eff-kpi-chip eff-kpi-output">
+                            <div class="eff-kpi-top">
+                                <span class="eff-kpi-name">مخرجات الابتكار (Outputs)</span>
+                                <span class="eff-kpi-subtag">الركائز 6 – 7</span>
+                            </div>
+                            <div class="eff-kpi-main">
+                                <span class="eff-kpi-rank" id="eff-output-rank">—</span>
+                                <span class="eff-kpi-score" id="eff-output-score">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Visual Track -->
+                    <div class="eff-track-container">
+                        <div class="eff-track-bar">
+                            <div class="eff-track-fill" id="eff-bar-fill" style="width: 0;"></div>
+                        </div>
+                        <div class="eff-track-legend">
+                            <span>0.0 (فجوة تامة)</span>
+                            <span class="legend-target" id="eff-ratio-legend">معدل المملكة الحالي</span>
+                            <span>0.75 (كفاءة متوازنة)</span>
+                            <span>1.0 (كفاءة قصوى)</span>
+                        </div>
+                    </div>
+
+                    <!-- 2-Column Compact KPI Chip Balance Summary -->
+                    <div class="eff-chips-summary-grid">
+                        <div class="eff-summary-chip chip-input">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span id="eff-chip-input-text">—</span>
+                        </div>
+                        <div class="eff-summary-chip chip-output">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span id="eff-chip-output-text">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. مصفوفة التدخل السريع (Quick Wins vs. High-Impact Drags) -->
+                <div class="exec-matrix-grid">
+                    <!-- Column A: Quick Wins -->
+                    <div class="exec-panel-card exec-matrix-card card-quick-wins">
+                        <div class="exec-panel-header">
+                            <div class="panel-title-wrap">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <div>
+                                    <h3 class="exec-panel-title">مكاسب سريعة (Quick Wins)</h3>
+                                    <span class="exec-panel-subtitle">مؤشرات قريبة من دخول قائمة الـ Top 30 عالمياً بفارق نقطي بسيط</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="exec-matrix-list" id="exec-quick-wins-list">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Column B: High-Impact Drags -->
+                    <div class="exec-panel-card exec-matrix-card card-high-drags">
+                        <div class="exec-panel-header">
+                            <div class="panel-title-wrap">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                <div>
+                                    <h3 class="exec-panel-title">معوقات حرجة عالية الوزن (High-Impact Drags)</h3>
+                                    <span class="exec-panel-subtitle">مؤشرات ذات وزن كامل (1.0) وتراجعها يسحب درجات الركيزة بالكامل</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="exec-matrix-list" id="exec-high-drags-list">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- 4. المستشار الذكي الاستراتيجي (Executive Advisor Chat) -->
+                <div class="exec-panel-card exec-advisor-panel">
+                    <div class="exec-panel-header">
+                        <div class="panel-title-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <div>
+                                <h3 class="exec-panel-title">المستشار الذكي الاستراتيجي لصانع القرار</h3>
+                                <span class="exec-panel-subtitle">إجابات فورية وتوصيات تنفيذية مباشرة مبنية على بيانات مركز التدخل والمحاكاة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Streamlined Quick-Action Pills -->
+                    <div class="advisor-quick-pills">
+                        <button type="button" class="btn-advisor-preset" data-query="ما هي المؤشرات الثلاثة الأسرع رفعاً للمخرجات الابتكارية؟">
+                            ⚡ «ما هي المؤشرات الثلاثة الأسرع رفعاً للمخرجات الابتكارية؟»
+                        </button>
+                        <button type="button" class="btn-advisor-preset" data-query="مجالات التدخل المقترحة للمؤشرات ذات التأثير الوزني الأعلى">
+                            🎯 «مجالات التدخل المقترحة للمؤشرات ذات التأثير الوزني الأعلى»
+                        </button>
+                        <button type="button" class="btn-advisor-preset" data-query="تفسير فجوة الكفاءة بين المدخلات والمخرجات">
+                            📊 «تفسير فجوة الكفاءة بين المدخلات والمخرجات»
+                        </button>
+                    </div>
+
+                    <!-- Input Form -->
+                    <form id="diag-advisor-form" class="advisor-input-form">
+                        <input type="text" id="diag-advisor-input" class="advisor-text-input" placeholder="اسأل المستشار الذكي عن أولويات التدخل ومحاكاة الأثر..." autocomplete="off" required>
+                        <button type="submit" id="diag-advisor-submit" class="btn-advisor-submit">
+                            <span>إرسال</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- Answer Box -->
+                    <div id="diag-advisor-answer-box" class="advisor-answer-container" style="display: none;">
+                        <div id="diag-advisor-answer-text" class="advisor-answer-body"></div>
+                        <div class="advisor-citation">تحليل استراتيجي معتمد على قاعدة بيانات المنصة التوضيحية</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <!-- Indicator Benchmark Modal -->
+    <div id="benchmark-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-header-top" style="display: none;">
+                        <span id="modal-level-badge" class="badge badge-level"></span>
+                        <div id="data-sources-provenance" class="data-sources-provenance"></div>
+                    </div>
+                    <h2 id="modal-title" class="modal-title">Indicator Benchmark</h2>
+                    <p id="modal-subtitle" class="modal-subtitle">5-Year Historical Performance &amp;
+                        Benchmark Analysis</p>
+                </div>
+                <button id="modal-close" class="modal-close-btn" aria-label="Close modal">
+                    <!-- x icon -->
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Meta citations for indicators -->
+                <div id="modal-meta-row" class="modal-meta-row" style="display: none;">
+                    <span class="meta-item" id="meta-status"></span>
+                    <span class="meta-item" id="meta-subpillar"></span>
+                    <span class="meta-item meta-trend-badge" id="meta-trend-summary"></span>
+                    <span class="meta-item meta-trend-badge warning" id="meta-outdated-badge" style="display: none; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;">بيانات متقادمة</span>
+                </div>
+
+                <!-- Indicator Key KPIs (Report Value vs Score vs Rank) -->
+                <div id="modal-indicator-kpis" class="modal-indicator-kpis" style="display: none;">
+                    <div class="kpi-card kpi-card-report">
+                        <div class="kpi-card-title">قيمة التقرير (Report Value)</div>
+                        <div class="kpi-card-val" id="kpi-report-val">—</div>
+                        <div class="kpi-card-desc" id="kpi-report-unit">Score / Value</div>
+                    </div>
+                    <div class="kpi-card kpi-card-rank">
+                        <div class="kpi-card-title">الترتيب العالمي (Global Rank)</div>
+                        <div class="kpi-card-val" id="kpi-rank-val">—</div>
+                        <div class="kpi-card-desc" id="kpi-rank-desc">بين دول العالم</div>
+                    </div>
+                    <div class="kpi-card kpi-card-score">
+                        <div class="kpi-card-title">الدرجة المعيارية (Normalized Score)</div>
+                        <div class="kpi-card-val" id="kpi-score-val">—</div>
+                        <div class="kpi-card-desc" id="kpi-score-desc">من 100 (لحساب الترتيب)</div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Timeline Performance Chart -->
+                <div class="section-card chart-section-card">
+                    <div class="section-card-header">
+                        <h3 class="section-card-title">
+                            <!-- line-chart icon -->
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                            Performance Chart
+                        </h3>
+                        <div class="chart-header-tools">
+                            <div class="modal-scope-switch" id="modal-scope-switch" style="display: none;">
+                                <button type="button" class="scope-btn is-active" id="scope-btn-benchmarks"
+                                    data-scope="benchmarks">Global Benchmarks</button>
+                                <button type="button" class="scope-btn" id="scope-btn-key-countries"
+                                    data-scope="key-countries">Key Benchmark Countries</button>
+                                <button type="button" class="scope-btn" id="scope-btn-strengths"
+                                    data-scope="strengths">Sub-Pillars Ranking</button>
+                                <button type="button" class="scope-btn" id="scope-btn-history"
+                                    data-scope="history">5-Year Trend</button>
+                            </div>
+                            <span class="section-card-badge" id="chart-data-horizon-badge">Active Horizon</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" id="chart-wrapper-box">
+                        <canvas id="benchmark-chart"></canvas>
+                    </div>
+                    <div id="chart-renumbered-info" class="renumbered-info-box" style="display: none;"></div>
+                    <div id="chart-slot-reuse-info" class="slot-reuse-info-box" style="display: none;"></div>
+                    <div id="chart-definition-break-info" class="definition-break-info-box" style="display: none;"></div>
+                    <div id="chart-normalization-footnote" class="chart-normalization-footnote">
+                        <span class="footnote-icon">ℹ️</span>
+                        <span>تُحسب الدرجات المعيارية لمؤشرات الابتكار العالمي عبر إعادة التحجيم (Min-Max) داخل كل إصدار وبناءً على عينة دول ذلك الإصدار. المقارنة الزمنية المباشرة للترتيب (Rank) توفر مقياساً أكثر موثوقية وثباتاً للأداء.</span>
+                    </div>
+                    <div id="modal-data-notes-section" class="modal-data-notes-section" style="display: none;"></div>
+                </div>
+
+                <!-- Loading spinner -->
+                <div id="rag-loading-spinner" class="apple-rag-spinner-card" style="display: none;">
+                    <div class="apple-rag-spinner"></div>
+                    <p class="rag-spinner-text">Analyzing dataset benchmarks...</p>
+                </div>
+
+                <!-- Section 2: Benchmark Accordions -->
+                <div id="benchmark-accordions-container" class="accordions-section" style="display: none;">
+
+                    <!-- Accordion 1: GCC Benchmark -->
+                    <details class="accordion-card" id="acc-gcc" open>
+                        <summary class="accordion-summary">
+                            <div class="summary-left">
+                                <span class="accordion-icon accordion-icon-org">
+                                    <!-- GCC badge -->
+                                    <img src="assets/gcc.svg" alt="" class="org-mark org-mark-lg" aria-hidden="true">
+                                </span>
+                                <div>
+                                    <h4 class="accordion-title">GCC Benchmark</h4>
+                                    <p class="accordion-collapsed-meta" id="gcc-collapsed-meta">Saudi Arabia: -- pts |
+                                        GCC Avg: -- pts</p>
+                                </div>
+                            </div>
+                            <!-- chevron-right icon -->
+                            <svg class="chevron-icon-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </summary>
+                        <div class="accordion-content" id="gcc-accordion-content">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </details>
+
+                    <!-- Accordion 2: G20 Benchmark -->
+                    <details class="accordion-card" id="acc-g20">
+                        <summary class="accordion-summary">
+                            <div class="summary-left">
+                                <span class="accordion-icon accordion-icon-org">
+                                    <!-- G20 badge -->
+                                    <img src="assets/g20.svg" alt="" class="org-mark org-mark-lg" aria-hidden="true">
+                                </span>
+                                <div>
+                                    <h4 class="accordion-title">G20 Benchmark</h4>
+                                    <p class="accordion-collapsed-meta" id="g20-collapsed-meta">Saudi Arabia: -- pts |
+                                        G20 Avg: -- pts</p>
+                                </div>
+                            </div>
+                            <svg class="chevron-icon-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </summary>
+                        <div class="accordion-content" id="g20-accordion-content">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </details>
+
+                    <!-- Accordion 3: Global Top 3 Leaders -->
+                    <details class="accordion-card" id="acc-top3">
+                        <summary class="accordion-summary">
+                            <div class="summary-left">
+                                <span class="accordion-icon">
+                                    <!-- Top 3: a podium — first place raised at the centre -->
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="9" y="7" width="6" height="14" rx="1"></rect>
+                                        <rect x="2.5" y="12" width="6" height="9" rx="1"></rect>
+                                        <rect x="15.5" y="15" width="6" height="6" rx="1"></rect>
+                                        <path
+                                            d="M12 2.4l1.15 2.33 2.57.37-1.86 1.81.44 2.56L12 8.26 9.7 9.47l.44-2.56-1.86-1.81 2.57-.37z"
+                                            fill="currentColor" stroke="none"></path>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h4 class="accordion-title" id="top3-accordion-title">Global Top Leaders</h4>
+                                    <p class="accordion-collapsed-meta" id="top3-collapsed-meta">View Top Global
+                                        Performers</p>
+                                </div>
+                            </div>
+                            <svg class="chevron-icon-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </summary>
+                        <div class="accordion-content" id="top3-accordion-content">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </details>
+
+                    <!-- Accordion 4: Close Competitors -->
+                    <details class="accordion-card" id="acc-competitors">
+                        <summary class="accordion-summary">
+                            <div class="summary-left">
+                                <span class="accordion-icon">
+                                    <!-- Close competitors: the rank directly above and below,
+                                         with Saudi Arabia held at the centre line -->
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                                        <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
+                                        <polyline points="8.5 6.2 12 2.7 15.5 6.2"></polyline>
+                                        <line x1="12" y1="2.7" x2="12" y2="8"></line>
+                                        <polyline points="15.5 17.8 12 21.3 8.5 17.8"></polyline>
+                                        <line x1="12" y1="21.3" x2="12" y2="16"></line>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h4 class="accordion-title">Close Competitors (+1 Ahead / -1 Behind)</h4>
+                                    <p class="accordion-collapsed-meta">View Closest Competitors</p>
+                                </div>
+                            </div>
+                            <svg class="chevron-icon-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </summary>
+                        <div class="accordion-content" id="competitors-accordion-content">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </details>
+
+                </div>
+
+                <!-- Numerical Data Summary Table -->
+                <div id="modal-data-table-container" class="modal-table-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-bottom">
+                <div class="footer-logos">
+                    <img src="vendor/flag-icons/4x3/sa.svg" alt="Flag of Saudi Arabia" class="footer-flag">
+                    <div class="footer-divider" aria-hidden="true"></div>
+                    <span class="footer-name">Innovation Index Analytics</span>
+                </div>
+
+                <div class="footer-info">
+                    <span class="footer-copy">&copy; 2026 Faisal Qanaq. Demo data.</span>
+                </div>
+
+                <button type="button" class="scroll-top-btn" aria-label="Scroll to top">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="18 15 12 9 6 15" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="toast-notification">
+        <!-- clipboard icon -->
+        <svg class="toast-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Indicator Info Popover (Bottom Sheet on Mobile) -->
+    <div id="gii-info-popover-modal" class="gii-info-popover-backdrop" style="display: none;" role="dialog"
+        aria-modal="true" aria-labelledby="gii-popover-code-name">
+        <div class="gii-info-popover-sheet" id="gii-info-popover-sheet" dir="rtl">
+            <div class="gii-info-sheet-drag-handle" aria-hidden="true"></div>
+            <div class="gii-info-popover-header">
+                <div class="gii-info-title-wrap">
+                    <div class="gii-info-badges-row" id="gii-popover-badges"></div>
+                    <h3 class="gii-info-heading" id="gii-popover-code-name"></h3>
+                </div>
+                <button type="button" class="gii-info-close-btn" id="gii-info-close-btn" aria-label="إغلاق">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="gii-info-popover-body" id="gii-popover-content">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Quality Audit Modal -->
+    <div id="data-quality-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-container data-quality-container" dir="rtl">
+            <div class="modal-header">
+                <div>
+                    <span class="badge badge-level">تقرير سلامة البيانات والمطابقة الزمنية</span>
+                    <h2 class="modal-title">تدقيق جودة البيانات وسلاسل المؤشرات (Canonical Audit)</h2>
+                    <p class="modal-subtitle">فحص سلامة مطابقة المعرّف الموحد (Canonical ID)، رصد تدوير الخانات (Slot Reuses)، وحركات الترقيم وانزياح المسميات</p>
+                </div>
+                <button id="dq-modal-close" class="modal-close-btn" aria-label="Close modal">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="data-quality-modal-body">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
