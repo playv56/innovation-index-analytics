@@ -172,7 +172,7 @@ Run these with the Python of the virtual environment. The suite takes about a mi
 
 ## Background
 
-The platform was first built with a colleague. This repository contains no data, names or branding from that work.
+This repository contains no data, names or branding from any employer.
 
 ## License
 
